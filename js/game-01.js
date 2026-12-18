@@ -563,8 +563,18 @@ var MELEE={
   crowbar:{name:'쇠지렛대',short:'지렛대',range:82,arc:.9,dmg:64,delay:.80,spd:.97,noise:190,snd:480,rar:3,val:4800,col:'#8f6a4a',lw:3.4,desc:'길고 단단한 철봉 · 사거리가 긴 중간 무기'},
   spear:{name:'전투 창',short:'창',range:118,arc:.45,dmg:62,delay:.95,spd:.94,noise:170,snd:700,rar:4,val:11000,col:'#d9c9a0',lw:2.6,desc:'아주 긴 사거리 · 정면 좁은 범위만 찌름'},
   sledge:{name:'대형 망치',short:'망치',range:80,arc:1.2,dmg:150,delay:1.55,spd:.84,noise:260,snd:300,rar:5,val:19000,col:'#7d848a',lw:5.5,desc:'한 방이 치명적 · 매우 느리고 이동도 느려짐 · 넓게 휩쓺'},
-  saber:{name:'군도',short:'군도',range:92,arc:1.0,dmg:70,delay:.50,spd:1.04,noise:150,snd:1300,rar:6,val:42000,col:'#f1f6f9',lw:3,desc:'빠르고 길고 강한 최고급 근접무기'}
+  saber:{name:'군도',short:'군도',range:92,arc:1.0,dmg:70,delay:.50,spd:1.04,noise:150,snd:1300,rar:6,val:42000,col:'#f1f6f9',lw:3,desc:'빠르고 길고 강한 최고급 근접무기'},
+  /* v291 특수 근접무기 — 현실적인 장비 특성(감전·출혈·암살·관통·충격·연타) */
+  stunbaton:{name:'전기충격봉',short:'충격봉',range:66,arc:.95,dmg:26,delay:.70,spd:1.0,noise:140,snd:1700,rar:4,val:14000,col:'#7fd6ff',lw:3.6,stun:2,desc:'★ 전기충격: 맞은 적을 2초간 기절시킴(기절 면역 중엔 안 걸림) · 피해는 낮음'},
+  serrated:{name:'톱날 사냥칼',short:'사냥칼',range:58,arc:1.0,dmg:30,delay:.45,spd:1.04,noise:110,snd:1250,rar:4,val:16000,col:'#c9ced1',lw:2.6,bleed:[5,7],desc:'★ 출혈: 맞은 적이 5초간 초당 14 출혈 피해를 입음 · 도망쳐도 지속'},
+  stiletto:{name:'암살용 스틸레토',short:'스틸레토',range:54,arc:.9,dmg:22,delay:.36,spd:1.08,noise:25,snd:1500,rar:5,val:26000,col:'#aab4ba',lw:2,backMul:4.2,desc:'★ 암살: 뒤통수 공격 피해 ×4.2 · 소음이 거의 없음'},
+  pickaxe:{name:'전투 곡괭이',short:'곡괭이',range:74,arc:.95,dmg:56,delay:.85,spd:.97,noise:200,snd:520,rar:5,val:34000,col:'#9a8f80',lw:4,pierce:1,desc:'★ 관통: 방어구를 무시하고 그대로 피해를 입힘 · 중장갑 상대에 강함'},
+  breaker:{name:'파쇄 슬레지',short:'슬레지',range:76,arc:1.3,dmg:80,delay:1.2,spd:.9,noise:280,snd:280,rar:6,val:48000,col:'#8a9096',lw:5,knock:80,knockStun:.7,desc:'★ 충격: 부채꼴 안의 적을 80px 밀어내고 0.7초 비틀거리게 함'},
+  karambit:{name:'카람빗',short:'카람빗',range:56,arc:1.1,dmg:40,delay:.30,spd:1.12,noise:90,snd:1400,rar:6,val:80000,col:'#e3e8eb',lw:2.4,combo:1,bleed:[4,5],desc:'★ 연타: 1.2초 안에 같은 적을 이어 베면 피해 +20%씩(최대 +60%) · 출혈'}
 };
+/* v291: v290 의 구 특수무기 id 를 새 무기로 이전 */
+var MEL_ALIAS={venom:'serrated',leech:'stiletto',flame:'pickaxe',quake:'breaker',scythe:'karambit'};
+(function(){var arr=(SAVE&&SAVE.stash)||[];arr.forEach(function(it){if(it&&it.k==='melee'&&MEL_ALIAS[it.id]){it.id=MEL_ALIAS[it.id];var m=MELEE[it.id];it.r=m.rar;it.v=m.val}})})();
 function meleeStats(){return (typeof P!=='undefined'&&P&&P.mel&&MELEE[P.mel.id])||KNIFE_STAT}
 function meleeShort(){return meleeStats().short||'칼'}
 function meleeItem(id){var m=MELEE[id];return {k:'melee',id:id,n:1,r:m.rar,v:m.val}}

@@ -630,7 +630,7 @@ function updBullets(dt){
 /* ============ RENDER ============ */
 function computeVis(){
   var cand=[],i;
-  for(i=0;i<solids.length;i++){var r=solids[i];if(r.x>P.x+VIS_R||r.x+r.w<P.x-VIS_R||r.y>P.y+VIS_R||r.y+r.h<P.y-VIS_R||r.riv)continue;cand.push(r)}
+  for(i=0;i<solids.length;i++){var r=solids[i];if(r.x>P.x+VIS_R||r.x+r.w<P.x-VIS_R||r.y>P.y+VIS_R||r.y+r.h<P.y-VIS_R||r.riv||r.kind==='drum')continue;cand.push(r)}
   R.cand=cand;
   var N=180,poly=[];
   for(i=0;i<N;i++){
@@ -645,7 +645,7 @@ function computeVis(){
   function addRv(x,y,rad){
     if(Math.abs(x-cam.x)>mx+rad||Math.abs(y-cam.y)>my+rad)return;
     var cd=[],k,j,pl=[];
-    for(k=0;k<solids.length;k++){var q=solids[k];if(q.riv||q.x>x+rad||q.x+q.w<x-rad||q.y>y+rad||q.y+q.h<y-rad)continue;cd.push(q)}
+    for(k=0;k<solids.length;k++){var q=solids[k];if(q.riv||q.x>x+rad||q.x+q.w<x-rad||q.y>y+rad||q.y+q.h<y-rad||q.kind==='drum')continue;cd.push(q)}
     for(k=0;k<72;k++){var a2=k/72*TAU,ux=Math.cos(a2),uy=Math.sin(a2),t2=rad;
       for(j=0;j<cd.length;j++){var h2=rayRect(x,y,ux,uy,cd[j],t2);if(h2<t2)t2=h2}
       pl.push(x+ux*(t2+1),y+uy*(t2+1))}

@@ -3,7 +3,7 @@
    중앙 홀 반응로의 압력은 레이드 시계(R.clock)로만 오르므로 멀티에서도 모두 같은 순간에 터진다.
    압력 70% 부터 경보(소음으로 스캐브 유인) · 100% 에 폭발: 반응로 근처 피해 + 홀 전체 독가스 범람.
    냉각 밸브(E 길게)로 압력을 35% 낮춘다. 경보 중에 성공하면 촉매 앰풀을 회수한다 */
-var RX_RISE=150,RX_WARN=.7,RX_GAS=40,RX_CD=35,RV_HOLD=2.5,RX_BACK=.2,RX_COOL=.35,RX_BLAST=210;
+var RX_RISE=90,RX_WARN=.7,RX_GAS=40,RX_CD=20,RV_HOLD=2.5,RX_BACK=.2,RX_COOL=.35,RX_BLAST=210;
 function rxP(){var X=R.rx;if(!X)return 0;return Math.max(0,Math.min(1,(R.clock-X.t0)/RX_RISE))}
 function setupReactor(hall){
   var cx=W/2,cy=H/2,X=R.rx={x:cx,y:cy,t0:0,hall:hall,gz:null,gasEnd:0,warned:false,sirenT:0,valves:[]};
@@ -74,7 +74,7 @@ function drawValve(c,now){
 }
 /* ============ v286 화학 공단: 사격으로 터지는 드럼통 ============
    파란 드럼통 = 폭발(총알·폭발물 모두 유폭, 근처 드럼통 연쇄) · 노란 드럼통 = 맞는 순간 독가스 누출(구름 25초) */
-var DRUM_HP=40,DRUM_R=100,DRUM_DMG=130,DRUM_SELF=45,DRUM_LEAK=25,DRUM_GR=344; /* v287: 누출 면적 7배 (반경 130 × √7 ≈ 344) */
+var DRUM_HP=40,DRUM_R=160,DRUM_DMG=130,DRUM_SELF=45,DRUM_LEAK=25,DRUM_GR=344; /* v287: 누출 면적 7배 (반경 130 × √7 ≈ 344) */
 function drumHit(rc,b){
   var d=R.drm&&R.drm[rc.di];if(!d||d.dead)return;
   d.hitT=.18;

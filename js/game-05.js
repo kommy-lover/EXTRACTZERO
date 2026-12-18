@@ -747,6 +747,14 @@ function knifeFx2D(x,y,ang,sw,rc,ar,col,lw){
   ctx.strokeStyle='#ffffff';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(hx+9*c,hy+9*sn);ctx.lineTo(KREACH*c,KREACH*sn);ctx.stroke();
   ctx.fillStyle='#2a2d25';ctx.beginPath();ctx.arc(hx,hy,3,0,TAU);ctx.fill();
   ctx.restore()}
+/* v291: 특수 근접무기 — 감전(기절) · 출혈(지속 피해) · 충격(밀어내기) · (암살=뒤통수 배율, 관통=방어구 무시, 연타=콤보) */
+function meleeFx(s,ms,hp0){
+  if(s.dead||s.hp<=0)return;
+  if(ms.stun&&s.stunT<=0&&!(s.stunImm>0)){s.stunT=ms.stun;s.burst=0;addFloater(s.x,s.y-34,'감전 '+ms.stun+'초','#7fd6ff');sfxTick(1800,.12,.1,'square');spark(s.x,s.y,'#7fd6ff',8)}
+  if(ms.bleed){s.toxT=ms.bleed[0];s.toxD=ms.bleed[1];s.toxC='#d83a3a';addFloater(s.x,s.y-34,'출혈','#d83a3a');spark(s.x,s.y,'#d83a3a',5)}
+  if(ms.knock&&!(s.subj&&s.cage)){var ka=Math.atan2(s.y-P.y,s.x-P.x),kk;for(kk=0;kk<5;kk++)moveEnt(s,Math.cos(ka)*ms.knock/5,Math.sin(ka)*ms.knock/5);
+    spark(s.x,s.y,'#c8ccd0',8);if(ms.knockStun&&s.stunT<=0&&!(s.stunImm>0)){s.stunT=ms.knockStun;s.burst=0}}
+}
 function knifeAttack(){
   if(hatchBlock())return;
   var ms=meleeStats();
@@ -754,8 +762,10 @@ function knifeAttack(){
   for(var i=0;i<scavs.length;i++){var s=scavs[i];if(s.dead)continue;
     var d=dist(s.x,s.y,P.x,P.y);
     if(d<ms.range&&angDiff(Math.atan2(s.y-P.y,s.x-P.x),P.ang)<ms.arc&&los(P.x,P.y,s.x,s.y)){ /* v77: 벽 너머로는 칼이 닿지 않음 */
-      var back=angDiff(P.ang,s.ang)<1.0;
-      hitScav(s,ms.dmg*(back?2.4:1),2,'body','knife',null,null,back);
+      var back=angDiff(P.ang,s.ang)<1.0,hp0=s.hp,dm=ms.dmg*(back?(ms.backMul||2.4):1);
+      if(ms.combo){var cm=P.cmb;if(cm&&cm.s===s&&R.clock-cm.t<1.2)cm.n=Math.min(3,cm.n+1);else cm=P.cmb={s:s,n:0};cm.t=R.clock;if(cm.n>0){dm*=1+.2*cm.n;addFloater(s.x+14,s.y-30,'연타 x'+(cm.n+1),'#e3e8eb')}}
+      hitScav(s,dm,2,'body','knife',null,null,back,ms.pierce?'ignore':undefined);
+      meleeFx(s,ms,hp0);
     }}
   /* v144: 폐광에서는 칼로 바로 앞 바위를 긁어 조금씩 판다 */
   if(R.sh&&R.sh.f){var ku=Math.cos(P.ang),kv=Math.sin(P.ang),kt=ms.range,kd=Math.round(90*ms.dmg/38);

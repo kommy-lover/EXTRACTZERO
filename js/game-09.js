@@ -418,7 +418,7 @@ window.MPG={
       var d=dist(r.x,r.y,P.x,P.y);
       var ms=meleeStats();
       if(d<ms.range&&angDiff(Math.atan2(r.y-P.y,r.x-P.x),P.ang)<ms.arc&&los(P.x,P.y,r.x,r.y)){
-        var back=angDiff(P.ang,r.ang)<1.0;out({t:'mel',id:me,to:r.id,d:Math.round(ms.dmg*(back?2.4:1)),a:Math.round(Math.atan2(P.y-r.y,P.x-r.x)*100)/100});spark(r.x,r.y,'#b8362a',5)}
+        var back=angDiff(P.ang,r.ang)<1.0;out({t:'mel',id:me,to:r.id,d:Math.round(ms.dmg*(back?(ms.backMul||2.4):1)),a:Math.round(Math.atan2(P.y-r.y,P.x-r.x)*100)/100});spark(r.x,r.y,'#b8362a',5)}
     });
   },
   ended:function(kind){

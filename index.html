@@ -1,0 +1,146 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="css/style.css"></head><body>
+<!doctype html><html><head><script src="js/compat.js"></script><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script src="js/error-hud.js"></script></head><body>
+<title>Extract Zero v289</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<noscript><div style="padding:20px;font:16px sans-serif;color:#fff;background:#a31d1d">JavaScript가 꺼져 있습니다. 이 파일을 Chrome 등 브라우저로 여세요.</div></noscript><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+
+
+<div id="stage" tabindex="-1">
+  <canvas id="cv" aria-label="레이드 화면"></canvas>
+  <div id="dmg"></div>
+
+  <div id="hud" class="hud" hidden>
+    <div class="topc"><div id="timer" class="timer">20:00</div><div id="obj" class="obj"></div></div>
+    <canvas id="mm" width="200" height="156" aria-label="미니맵"></canvas>
+    <div class="vitals">
+      <div class="hpline"><span>체력</span><b id="hpTxt">100</b></div>
+      <div class="bar" id="hpBar"><i id="hpTrail"></i><i id="hpFill"></i><i id="hpPend"></i></div>
+      <div class="radrow" id="radRow" hidden><div class="radhd"><span>피폭 <b id="radTxt">0%</b></span><span id="radPendTxt" class="pendtxt"></span></div><div class="bar rad"><i id="radFill"></i></div></div>
+      <div class="radrow gasrow" id="gasRow" hidden><div class="radhd"><span>중독 <b id="gasTxt">0</b></span><span id="gasPendTxt" class="pendtxt"></span></div><div class="bar rad"><i id="gasFill"></i></div></div>
+      <div class="bar sta"><i id="staFill"></i></div>
+      <div class="gearline"><span id="gHelm">헬멧 -</span><span id="gArmor">방탄복 -</span><span id="gCap">0/4</span></div>
+    </div>
+    <div class="weap">
+      <div class="slotstrip" id="slots"></div>
+      <div class="nm" id="wName"></div>
+      <div class="ammo" id="wAmmo"></div>
+      <div class="chipc" id="wCls"></div>
+    </div>
+    <div id="prompt" class="prompt" hidden></div>
+    <div id="exWrap" class="exwrap" hidden><span id="exTxt">탈출 중</span><div><i id="exFill"></i></div></div>
+    <div id="toasts"></div>
+    <div id="tutHud" hidden></div>
+  </div>
+
+  <div id="rstDlg" class="screen" hidden><div class="center"><div class="sheet">
+    <h2 id="rstT"></h2><p class="why" id="rstP"></p>
+    <div class="btns"><button class="btn" id="rstNo" type="button">취소</button><button class="btn rstb" id="rstYes" type="button"></button></div>
+  </div></div></div>
+  <div id="tutAsk" class="screen" hidden><div class="center"><div class="sheet">
+    <h2>처음 오셨나요?</h2><p class="why">작은 <b>연습 맵</b>에서 이동 · 사격 · 상자 수색 · 치료 · 탈출을 직접 해 볼 수 있습니다 (약 3~4분). 장비와 돈은 소모되지 않습니다.<br><small style="color:var(--mute)">나중에 메인 화면의 🎯 연습 맵 · 📖 튜토리얼 버튼으로 다시 할 수 있습니다.</small></p>
+    <div class="btns"><button class="btn" id="tutSkip" type="button">건너뛰기</button><button class="btn" id="tutGo" type="button">메뉴 설명만 보기</button><button class="btn primary" id="tutMapGo" type="button">연습 맵에서 해보기</button></div>
+  </div></div></div>
+  <div id="tutCard" hidden></div>
+  <div id="tui" hidden></div>
+  <div id="rot" hidden><div><div class="ico">📱</div><b>가로로 돌려주세요</b><div style="color:var(--mute)">폰 모드는 가로 화면에서 플레이합니다</div></div></div>
+  <aside id="loot" class="drawer" hidden aria-label="수색"></aside>
+  <aside id="inv" class="drawer" hidden aria-label="인벤토리"></aside>
+
+  <div id="pause" class="screen" hidden>
+    <div class="center"><div class="sheet">
+      <h2>일시정지</h2>
+      <p class="why">Esc 로 돌아갑니다. 포기하면 가진 모든 것을 잃습니다.</p>
+      <div class="zoomrow"><span class="zl">화면 확대 / 축소</span><button class="btn" id="zOut" type="button">－</button><input type="range" id="zRange" min="25" max="180" step="5" value="100" aria-label="화면 배율"><button class="btn" id="zIn" type="button">＋</button><b id="zVal">100%</b><button class="btn sm" id="zReset" type="button">100%</button></div>
+      <div class="btns"><button class="btn primary" id="pResume" type="button">계속하기</button><button class="btn" id="pSet" type="button">⚙ 설정</button><button class="btn" id="pQuit" type="button">포기 (장비 전부 상실)</button></div>
+    </div></div>
+  </div>
+
+  <div id="settings" class="screen" hidden style="z-index:30"><div class="center"><div class="sheet" id="setBox"></div></div></div>
+
+  <div id="result" class="screen" hidden>
+    <div class="center"><div class="sheet" id="resBox"></div></div>
+  </div>
+
+  <div id="menu" class="screen">
+    <div class="menu-in">
+      <header class="brand">
+        <div class="eyebrow">OPEN MAP · EXTRACTION</div>
+        <h1>Extract<br>Zero</h1>
+        <div class="stripe"></div>
+        <p class="lead">파밍 포인트를 뒤져 전리품을 챙기고, 스캐브를 피해 탈출 지점으로 살아서 나가세요. 죽으면 가진 모든 무장과 아이템을 잃습니다.</p>
+        <div class="stats" id="stats"></div>
+        <button type="button" class="btn primary quick-start" id="quickStart">&#xBC14;&#xB85C; &#xCD9C;&#xACA9;</button>
+        <button type="button" class="btn" id="setBtn">⚙ 설정</button>
+        <button type="button" class="btn" id="tutMapBtn">🎯 연습 맵</button>
+        <button type="button" class="btn" id="rangeBtn">🔫 사격장</button>
+        <button type="button" class="btn" id="tutBtn">📖 튜토리얼</button>
+        <button type="button" class="btn" id="mpBtn">🌐 멀티플레이</button>
+        
+      </header>
+      <section class="ctrl">
+        <h2>조작</h2>
+        <label class="tchk"><input type="checkbox" id="touchChk"><span>📱 스마트폰 모드</span></label>
+        <div class="tnote" id="tNote"></div>
+        <div class="keys" id="keysD">
+          <kbd>WASD</kbd><span>이동 · Shift 달리기 · C 살금걸음 켜기/끄기(토글)</span>
+          <kbd>마우스</kbd><span>조준 · 좌클릭 사격 · 우클릭 칼 공격</span>
+          <kbd>R</kbd><span>재장전 (샷건은 사격으로 중단)</span>
+          <kbd>1 2 3 4</kbd><span>주무기 1 · 주무기 2 · 보조무기 · 칼</span>
+          <kbd>휠</kbd><span>시야 확대 · 축소</span>
+          <kbd>T</kbd><span>탄종(1~6급) 전환</span>
+          <kbd>E</kbd><span>수색 · 줍기 (상자, 시체, 바닥)</span>
+          <kbd>F</kbd><span>가장 비싼 물건 자동 획득 · 가방이 가득 차면 가장 싼 물건과 교환</span>
+          <kbd>Tab</kbd><span>인벤토리 (좌클릭 사용·장착, 우클릭 버리기)</span>
+          <kbd>H</kbd><span>치료 아이템 사용</span>
+          <kbd>Y · U</kbd><span>멀티플레이: Y 가까운 팀원에게 선택한 치료템 사용 · U 줄 치료템 선택</span>
+          <kbd>B</kbd><span>지뢰 살포 드론 소형 지뢰 투하</span>
+          <kbd>N</kbd><span>감시 드론이 소리를 내 스캐브 유인</span>
+          <kbd>Esc</kbd><span>일시정지 · M 전체 소리 끄기 (세부 설정은 ⚙ 설정)</span>
+        </div>
+        <div class="keys" id="keysT" hidden>
+          <kbd>왼쪽 스틱</kbd><span>이동 · 끝까지 밀면 달리기 (화면 왼쪽 아무 데나 누르면 생김)</span>
+          <kbd>오른쪽 스틱</kbd><span>조준 · 조금 당기면 방향만 바뀌고, 끝까지 당기면 사격 (화면 오른쪽 아무 데나 누르면 생김)</span>
+          <kbd>1 2 3 4</kbd><span>화면 아래 가운데 · 주무기 1 · 2 · 보조무기 · 칼</span>
+          <kbd>E</kbd><span>수색·줍기 · 해킹/금고/지뢰 해체/소생은 누르고 있기</span>
+          <kbd>F · H · R</kbd><span>자동 획득 · 치료 · 재장전</span>
+          <kbd>Y · U</kbd><span>멀티플레이: 팀원에게 치료템 사용 · 줄 치료템 선택</span>
+          <kbd>C</kbd><span>살금걸음 켜기/끄기</span>
+          <kbd>Q</kbd><span>투척 · 누른 채 드래그로 조준하고 떼면 던짐 (Z 로 종류 선택)</span>
+          <kbd>G · X</kbd><span>지뢰 설치 (누르고 있기) · 위력 선택</span>
+          <kbd>V · T</kbd><span>칼 공격 · 탄종 전환</span>
+          <kbd>🎒</kbd><span>인벤토리 · 탭: 사용·장착 · 길게 누르기: 버리기</span>
+          <kbd>⏸</kbd><span>일시정지</span>
+          <kbd>📍</kbd><span>구조 작전지에서 동료 수색 지시 (누른 채 드래그해 지점 선택)</span>
+          <kbd>핀치</kbd><span>화면 위쪽에서 두 손가락으로 시야 확대·축소</span>
+        </div>
+        <p class="hint" id="hintD">PC 키보드와 마우스에 맞춘 게임입니다. 화면을 한 번 클릭하면 키 입력이 활성화됩니다.</p>
+        <p class="hint" id="hintT" hidden>가로 모드를 권장합니다. 출격하면 전체 화면·가로 고정을 시도합니다. 세로 상태에서는 안내 화면이 뜨고 게임이 멈춥니다.</p>
+      </section>
+      <section class="load" id="hub">
+        <div class="tabs" id="tabs" role="tablist"></div>
+        <div class="hubmsg" id="hubMsg" aria-live="polite"></div>
+        <div id="hubBody"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+
+<script src="js/firebase-auth.js"></script>
+<script src="js/game-01.js"></script>
+<script src="js/game-02.js"></script>
+<script src="js/game-03.js"></script>
+<script src="js/game-04.js"></script>
+<script src="js/game-05.js"></script>
+<script src="js/game-06.js"></script>
+<script src="js/game-07.js"></script>
+<script src="js/game-08.js"></script>
+<script src="js/game-09.js"></script>
+<script src="js/multiplayer.js"></script>
+
+</body></html>
+
+<script src="js/update-check.js"></script>
+</body></html>

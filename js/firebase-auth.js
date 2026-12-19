@@ -261,8 +261,10 @@ function logClean(){
 }
 function LOG(type,peer,text){
   if(!S.user||!S.db)return;
-  try{S.db.collection('logs').add({uid:S.user.uid,name:myId(),type:type,peer:String(peer||'').slice(0,20),text:String(text||'').slice(0,300),ts:Date.now()}).then(function(){LG.rows=null}).catch(function(){})}catch(e){}
+  try{S.db.collection('logs').add({uid:S.user.uid,name:myId(),type:type,peer:String(peer||'').slice(0,20),text:String(text||'').slice(0,799),ts:Date.now()}).then(function(){LG.rows=null}).catch(function(){})}catch(e){}
 }
+/* v296: 기록 한 줄 = 요약 + (줄바꿈) + 쪽지 본문 — 서버 필드는 그대로 text 하나(300자) */
+function logNote(what,note){return note?(what+'\n'+String(note).slice(0,NOTE_MAX)):what}
 function mailPlain(x){
   var t='';if(x.item){try{t=XZG.describe(JSON.parse(x.item))}catch(e){t='아이템'}}
   if(x.cash>0)t+=(t?' + ':'')+'₩'+fmt(x.cash);return t||'빈 선물'
@@ -294,7 +296,7 @@ function logHtml(){
   if(LG.rows==null){h+='<div class="note">불러오는 중…</div>';loadLogs()}
   else h+=LG.rows.length?LG.rows.map(function(x){
     var tp=x.type==='send'?'보냄':x.type==='recv'?'받음':'관리';
-    return '<div class="li" style="display:block"><span style="color:#aab3a2;font-size:12px">'+when(x.ts)+(LG.all?' · '+esc(x.name):'')+'</span><br><b>'+tp+'</b>'+(x.peer?' · '+esc(x.peer):'')+' · '+esc(x.text)+'</div>'}).join(''):'<div class="note">기록이 없습니다.</div>';
+    return '<div class="li" style="display:block"><span style="color:#aab3a2;font-size:12px">'+when(x.ts)+(LG.all?' · '+esc(x.name):'')+'</span><br><b>'+tp+'</b>'+(x.peer?' · '+esc(x.peer):'')+' · '+esc(String(x.text||'').split('\n')[0])+noteHtml({text:String(x.text||'').split('\n').slice(1).join('\n')})+'</div>'}).join(''):'<div class="note">기록이 없습니다.</div>';
   return h
 }
 function takeMail(id){
@@ -321,7 +323,7 @@ function claim(x){
     if(it)XZG.give(it);
     if(cash&&window.XZG)XZG.addCash(cash);
     var c2=rd('xz.claimed')||[];c2.push(x.id);wr('xz.claimed',c2.slice(-300));
-    LOG('recv',x.fromName,isNote(x)?'쪽지':mailPlain(x)+(x.text?' + 쪽지':''));msg(isNote(x)?'쪽지를 확인했습니다':'선물을 받았습니다',true);push();
+    LOG('recv',x.fromName,logNote(isNote(x)?'쪽지':mailPlain(x)+(x.text?' + 쪽지':''),x.text));msg(isNote(x)?'쪽지를 확인했습니다':'선물을 받았습니다',true);push();
   }).catch(function(e){msg(errTxt(e))}).then(function(){S.claiming=false})
 }
 /* 받는 도중 앱이 꺼졌을 때 복구: 우편이 서버에서 지워졌고 아직 안 받았다면 지급 */
@@ -399,7 +401,7 @@ function giftForm(){
       if(!(n>=0)||(n===0&&!note)||n+fee>XZG.cash()){msg('금액을 확인하세요');return}
       var what=n?'₩'+fmt(n)+(note?' + 쪽지':''):'쪽지';
       btnS.disabled=true;XZG.addCash(-(n+fee));
-      sendMail(toUid,{type:'gift',cash:n,text:note}).then(function(){LOG('send',F.m[toUid],what);form.text='';giftForm();msg('보냈습니다 · '+what,true)})
+      sendMail(toUid,{type:'gift',cash:n,text:note}).then(function(){LOG('send',F.m[toUid],logNote(what,note));form.text='';giftForm();msg('보냈습니다 · '+what,true)})
         .catch(function(e){XZG.addCash(n+fee);btnS.disabled=false;msg(errTxt(e)+' · 현금은 돌려받았습니다')})
     }else{
       if(!GS.sel){msg('보낼 아이템을 선택하세요');return}
@@ -411,7 +413,7 @@ function giftForm(){
       push().then(function(){
         if(cl().dirty)throw {code:'xz/unsynced'};
         return sendMail(toUid,{type:'gift',item:JSON.stringify(out),text:note})
-      }).then(function(){LOG('send',F.m[toUid],nm);form.text='';giftForm();msg(nm+' 선물을 보냈습니다',true)})
+      }).then(function(){LOG('send',F.m[toUid],logNote(nm,note));form.text='';giftForm();msg(nm+' 선물을 보냈습니다',true)})
         .catch(function(e){XZG.give(out);if(fee)XZG.addCash(fee);btnS.disabled=false;msg((e&&e.code==='xz/unsynced'?'서버에 저장하지 못했습니다. 연결을 확인하세요':errTxt(e))+' · 아이템은 돌려받았습니다')})
     }
   }
